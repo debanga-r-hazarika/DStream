@@ -60,7 +60,7 @@ export const SUPPORTED_VIDEO_EXTENSIONS = ['.mp4', '.mkv', '.avi', '.webm', '.mo
 
 export const DSTREAM_VERSION = '0.1.0';
 export const DSTREAM_SERVICE_NAME = 'dstream-server';
-export const DSTREAM_PHASE = 'Phase 1.2 - Media Scanner';
+export const DSTREAM_PHASE = 'Phase 1.4 - Functional Web Client';
 export const DEFAULT_PORT = 8080;
 export const DEFAULT_HOST = '0.0.0.0';
 export const DEFAULT_MEDIA_ROOT = 'D:\\DStream\\Media';

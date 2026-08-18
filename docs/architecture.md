@@ -97,3 +97,14 @@ graph TD
   - `.ts` -> `video/mp2t`
 - **Path Security Boundary**: Pre-stream path normalization, boundary validation (`isPathWithinBoundary`), symlink target safety verification (`isSymlinkSafe`), and file type assertion prevent path traversal or arbitrary filesystem reads outside `MEDIA_ROOT`.
 - **Direct-Play Design & Transcoding Exclusion**: Phase 1.3 prioritizes zero-transcoding Direct Play to minimize server CPU overhead on the Windows host. FFmpeg and on-the-fly transcoding are intentionally excluded to keep server architecture simple, lightweight, and maintainable.
+
+---
+
+## 7. Phase 1.4 Web Client Architecture
+
+- **Development & API Proxy Relationship**: Vite development server runs on `http://localhost:3000` with proxy rules mapping `/api` requests to Fastify backend at `http://localhost:8080`.
+- **Production Serving Model**: Fastify on port `8080` serves `@fastify/static` assets built in `apps/web/dist`. No Nginx, Docker, or second web server processes required.
+- **SPA Routing & Fallback**: Client-side routing powered by `react-router-dom` (`/` for library grid, `/watch/:id` for player). Non-API GET routes fall back to `index.html` via Fastify's `setNotFoundHandler`, while `/api/*` routes maintain strict API handler precedence.
+- **API Boundary & Security**: Frontend communicates exclusively via typed API client (`apps/web/src/api/client.ts`) using relative `/api/*` paths and opaque media IDs. Server filesystem paths are strictly excluded from UI DTOs and client components.
+- **Video Player Integration**: HTML5 native `<video src="/api/media/:id/stream" controls>` with native browser controls. Direct Play format mismatch displays user-facing guidance (`"This video format may not be supported by this browser."`).
+- **LAN Access Model**: Accessible from desktop, tablet, and mobile browsers across the local network via `http://<LAN-IP>:8080/`. Fully responsive, touch-friendly, and operates 100% offline without Internet access.

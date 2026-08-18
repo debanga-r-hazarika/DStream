@@ -1,5 +1,5 @@
-import { buildApp } from './app';
-import { loadConfig } from './config';
+import { buildApp } from './app.js';
+import { loadConfig } from './config/index.js';
 
 async function startServer(): Promise<void> {
   let config;

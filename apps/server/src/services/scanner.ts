@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { MediaItem, SUPPORTED_VIDEO_EXTENSIONS } from '@dstream/shared';
-import { generateMediaId } from '../utils/id';
-import { isPathWithinBoundary, isSymlinkSafe } from '../utils/security';
+import { generateMediaId } from '../utils/id.js';
+import { isPathWithinBoundary, isSymlinkSafe } from '../utils/security.js';
 
 export class MediaRootNotFoundError extends Error {
   constructor() {

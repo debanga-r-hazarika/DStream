@@ -1,10 +1,13 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import cors from '@fastify/cors';
+import fastifyStatic from '@fastify/static';
 import { ServerConfig } from '@dstream/shared';
 import Fastify, { FastifyInstance } from 'fastify';
-import { createMediaRoutes } from './routes/media';
-import { healthRoutes } from './routes/health';
-import { createStreamRoutes } from './routes/stream';
-import { ServerStatusManager } from './services/status';
+import { createMediaRoutes } from './routes/media.js';
+import { healthRoutes } from './routes/health.js';
+import { createStreamRoutes } from './routes/stream.js';
+import { ServerStatusManager } from './services/status.js';
 
 export interface AppInstance {
   fastify: FastifyInstance;
@@ -23,10 +26,22 @@ export function buildApp(config: ServerConfig): AppInstance {
     origin: true,
   });
 
-  // Register routes
+  // Register API routes
   fastify.register(healthRoutes);
   fastify.register(createMediaRoutes(config));
   fastify.register(createStreamRoutes(config));
+
+  // Determine web static assets production directory
+  const webDistPath = path.resolve(process.cwd(), 'apps/web/dist');
+  const hasWebDist = fs.existsSync(webDistPath);
+
+  if (hasWebDist) {
+    fastify.register(fastifyStatic, {
+      root: webDistPath,
+      prefix: '/',
+      wildcard: false, // Ensure API routes take strict precedence
+    });
+  }
 
   // Centralized error handler (hides stack traces & internal paths from clients)
   fastify.setErrorHandler((error: Error & { statusCode?: number }, _request, reply) => {
@@ -47,9 +62,18 @@ export function buildApp(config: ServerConfig): AppInstance {
     });
   });
 
-  // Centralized 404 handler
-  fastify.setNotFoundHandler((_request, reply) => {
-    reply.status(404).send({
+  // Centralized 404 handler with SPA fallback for browser routes
+  fastify.setNotFoundHandler((request, reply) => {
+    if (
+      request.method === 'GET' &&
+      !request.url.startsWith('/api') &&
+      hasWebDist &&
+      fs.existsSync(path.join(webDistPath, 'index.html'))
+    ) {
+      return reply.sendFile('index.html', webDistPath);
+    }
+
+    return reply.status(404).send({
       status: 'error',
       statusCode: 404,
       message: 'Route not found',

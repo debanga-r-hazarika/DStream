@@ -8,7 +8,7 @@ import {
   MediaStreamService,
   RangeNotSatisfiableError,
   UnsupportedMediaTypeError,
-} from '../services/streaming';
+} from '../services/streaming.js';
 
 export function createStreamRoutes(config: ServerConfig): FastifyPluginAsync {
   const streamService = new MediaStreamService(config);

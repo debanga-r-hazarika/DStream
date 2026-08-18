@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { MediaItem, ServerConfig, SUPPORTED_VIDEO_EXTENSIONS } from '@dstream/shared';
-import { getMimeType } from '../utils/mime';
-import { parseByteRange, ParsedRange, RangeParseResult } from '../utils/range';
-import { isPathWithinBoundary, isSymlinkSafe } from '../utils/security';
-import { MediaScannerService } from './scanner';
+import { getMimeType } from '../utils/mime.js';
+import { parseByteRange, ParsedRange, RangeParseResult } from '../utils/range.js';
+import { isPathWithinBoundary, isSymlinkSafe } from '../utils/security.js';
+import { MediaScannerService } from './scanner.js';
 
 export class MediaNotFoundError extends Error {
   constructor() {

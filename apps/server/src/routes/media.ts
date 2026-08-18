@@ -1,6 +1,6 @@
 import { MediaListResponse, ServerConfig } from '@dstream/shared';
 import { FastifyInstance, FastifyPluginAsync } from 'fastify';
-import { MediaRootNotFoundError, MediaScannerService } from '../services/scanner';
+import { MediaRootNotFoundError, MediaScannerService } from '../services/scanner.js';
 
 export function createMediaRoutes(config: ServerConfig): FastifyPluginAsync {
   const scannerService = new MediaScannerService(config.mediaRoot);

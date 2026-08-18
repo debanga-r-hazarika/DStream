@@ -1,5 +1,5 @@
 import { DSTREAM_VERSION, ServerConfig, ServerStatusInfo } from '@dstream/shared';
-import { formatLanUrl, scanNetworkInterfaces } from '../utils/network';
+import { formatLanUrl, scanNetworkInterfaces } from '../utils/network.js';
 
 export class ServerStatusManager {
   private status: ServerStatusInfo['status'] = 'stopped';
