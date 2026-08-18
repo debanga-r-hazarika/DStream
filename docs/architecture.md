@@ -102,9 +102,11 @@ graph TD
 
 ## 7. Phase 1.4 Web Client Architecture
 
-- **Development & API Proxy Relationship**: Vite development server runs on `http://localhost:3000` with proxy rules mapping `/api` requests to Fastify backend at `http://localhost:8080`.
-- **Production Serving Model**: Fastify on port `8080` serves `@fastify/static` assets built in `apps/web/dist`. No Nginx, Docker, or second web server processes required.
-- **SPA Routing & Fallback**: Client-side routing powered by `react-router-dom` (`/` for library grid, `/watch/:id` for player). Non-API GET routes fall back to `index.html` via Fastify's `setNotFoundHandler`, while `/api/*` routes maintain strict API handler precedence.
+- **Development vs Production Workflow**:
+  - **Development Mode**: Frontend developers run the Vite development server via `npm run dev --workspace=@dstream/web` (`http://localhost:3000`), which proxies `/api/*` requests to the Fastify server running on `:8080`.
+  - **Production Integrated Mode**: Fastify on port `8080` serves static frontend assets from `apps/web/dist` directly. Run `npm run build` followed by `node apps/server/dist/index.js`. The complete single-port application is accessible at `http://127.0.0.1:8080/` or `http://<LAN-IP>:8080/`. No Nginx, Docker, or second web server processes are required.
+- **Production Serving Model**: Fastify serves `@fastify/static` assets built in `apps/web/dist`. `apps/web/dist` directory existence is guaranteed at startup so `@fastify/static` registers deterministically without startup race conditions.
+- **Dynamic SPA Routing & Fallback**: Client-side routing is powered by `react-router-dom` (`/` for library grid, `/watch/:id` for player). Non-API GET requests dynamically evaluate `apps/web/dist/index.html` existence at request time inside `setNotFoundHandler`. If `index.html` exists, it is served (HTTP 200). If `index.html` is absent, a clean HTTP 503 JSON message is returned. `/api/*` REST endpoints maintain strict handler precedence.
 - **API Boundary & Security**: Frontend communicates exclusively via typed API client (`apps/web/src/api/client.ts`) using relative `/api/*` paths and opaque media IDs. Server filesystem paths are strictly excluded from UI DTOs and client components.
 - **Video Player Integration**: HTML5 native `<video src="/api/media/:id/stream" controls>` with native browser controls. Direct Play format mismatch displays user-facing guidance (`"This video format may not be supported by this browser."`).
 - **LAN Access Model**: Accessible from desktop, tablet, and mobile browsers across the local network via `http://<LAN-IP>:8080/`. Fully responsive, touch-friendly, and operates 100% offline without Internet access.
