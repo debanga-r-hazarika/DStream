@@ -57,9 +57,12 @@ graph TD
 
 ---
 
-## 3. Core Architectural Rules
+## 4. Phase 1.1 Local Server Foundation
 
-1. **Path Safety**: The API must never accept or return raw absolute system paths (e.g., `D:\DStream\Media\Movies\file.mp4`). Opaque IDs or relative virtual paths must be used.
-2. **Local-First / Internet Independence**: The application must startup and operate cleanly without an active internet connection.
-3. **No Database in Phase 1**: Early phases rely on in-memory media metadata scanned on startup or refreshed on demand.
-4. **No Transcoding in Phase 1**: Direct streaming of web-compatible formats (MP4/H.264/AAC, WebM) is utilized initially.
+- **Framework**: Fastify 5 with TypeScript ESM architecture.
+- **LAN Binding**: Listens on `0.0.0.0` (configurable via `HOST`) to allow access from local area network devices.
+- **Port**: Default `8080` (configurable via `PORT`).
+- **Dynamic LAN Discovery**: Automatic filtering of loopback (`127.0.0.1`), IPv6, link-local (`169.254.x.x`), and virtual interface adapters (`vEthernet`, `WSL`, `VirtualBox`, `VMware`, `Docker`) to report the usable physical IPv4 address.
+- **Health Endpoint**: `GET /api/health` returns status, service name, version, and server timestamp.
+- **Media Root Boundary**: `D:\DStream\Media` configured as server boundary (`MEDIA_ROOT`). No arbitrary filesystem exposure allowed.
+- **Error Handling**: Centralized Fastify error and 404 handlers hide internal stack traces and raw system paths from clients.
