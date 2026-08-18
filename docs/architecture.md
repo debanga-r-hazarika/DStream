@@ -76,3 +76,24 @@ graph TD
 - **Deterministic Media ID Strategy**: SHA-256 hash of the normalized relative file path (lowercased with forward slashes `/`). Provides safe, unique, URL-friendly 32-character hex IDs that remain stable across rescans without exposing absolute server filesystem paths.
 - **Path Security Model**: All path resolutions are validated using `isPathWithinBoundary(targetPath, rootPath)` and `isSymlinkSafe()`. Prevents directory traversal (`..`, `%2e%2e`) and skips symlinks or junctions that resolve outside `MEDIA_ROOT`.
 - **API Boundary**: `GET /api/media` returns `{ items: MediaItem[], count: number }`. Absolute server paths are strictly excluded from client DTOs. Empty media directories return HTTP 200 `{ items: [], count: 0 }`. Inaccessible or missing media roots return a safe HTTP 500 error payload without exposing server directory internals.
+
+---
+
+## 6. Phase 1.3 Video Streaming Engine Architecture
+
+- **Streaming Architecture**: Direct Play byte-range HTTP streaming engine (`apps/server/src/routes/stream.ts` & `apps/server/src/services/streaming.ts`). Streams video chunks on demand using Node `fs.createReadStream()` without loading full files into RAM memory.
+- **Media ID Resolution**: `GET` / `HEAD /api/media/:id/stream` accepts only opaque, deterministic media IDs. Resolves `:id` -> scanned relative path -> `MEDIA_ROOT` -> validated absolute file path. Untrusted request path inputs are never passed directly to filesystem calls.
+- **HTTP Range Request Behavior**:
+  - **No Range Header**: Returns `200 OK`, `Accept-Ranges: bytes`, `Content-Length`, `Content-Type`, and streams complete file.
+  - **Valid Single Range** (`bytes=0-999`, `bytes=1000-`, `bytes=-500`): Returns `206 Partial Content`, `Accept-Ranges: bytes`, `Content-Range: bytes START-END/TOTAL`, `Content-Length: CHUNK_SIZE`, and streams requested byte range.
+  - **Unsatisfiable Range** (offsets exceeding file size): Returns `416 Range Not Satisfiable` with `Content-Range: bytes */TOTAL`.
+  - **Invalid Range Syntax / Multiple Ranges**: Returns `400 Bad Request`.
+- **MIME Type Mapping**:
+  - `.mp4` -> `video/mp4`
+  - `.webm` -> `video/webm`
+  - `.mov` -> `video/quicktime`
+  - `.mkv` -> `video/x-matroska`
+  - `.avi` -> `video/x-msvideo`
+  - `.ts` -> `video/mp2t`
+- **Path Security Boundary**: Pre-stream path normalization, boundary validation (`isPathWithinBoundary`), symlink target safety verification (`isSymlinkSafe`), and file type assertion prevent path traversal or arbitrary filesystem reads outside `MEDIA_ROOT`.
+- **Direct-Play Design & Transcoding Exclusion**: Phase 1.3 prioritizes zero-transcoding Direct Play to minimize server CPU overhead on the Windows host. FFmpeg and on-the-fly transcoding are intentionally excluded to keep server architecture simple, lightweight, and maintainable.
