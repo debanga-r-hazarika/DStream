@@ -1,6 +1,7 @@
 import cors from '@fastify/cors';
 import { ServerConfig } from '@dstream/shared';
 import Fastify, { FastifyInstance } from 'fastify';
+import { createMediaRoutes } from './routes/media';
 import { healthRoutes } from './routes/health';
 import { ServerStatusManager } from './services/status';
 
@@ -23,6 +24,7 @@ export function buildApp(config: ServerConfig): AppInstance {
 
   // Register routes
   fastify.register(healthRoutes);
+  fastify.register(createMediaRoutes(config));
 
   // Centralized error handler (hides stack traces & internal paths from clients)
   fastify.setErrorHandler((error: Error & { statusCode?: number }, _request, reply) => {
@@ -31,10 +33,15 @@ export function buildApp(config: ServerConfig): AppInstance {
         ? error.statusCode
         : 500;
 
+    const message = error.message ?? 'An unexpected error occurred';
+    const containsSystemPath =
+      message.includes(':\\') || message.includes(':/') || message.includes('\\');
+    const safeMessage = containsSystemPath ? 'Internal Server Error' : message;
+
     reply.status(statusCode).send({
       status: 'error',
       statusCode,
-      message: statusCode === 500 ? 'Internal Server Error' : error.message,
+      message: safeMessage,
     });
   });
 

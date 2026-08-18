@@ -66,3 +66,13 @@ graph TD
 - **Health Endpoint**: `GET /api/health` returns status, service name, version, and server timestamp.
 - **Media Root Boundary**: `D:\DStream\Media` configured as server boundary (`MEDIA_ROOT`). No arbitrary filesystem exposure allowed.
 - **Error Handling**: Centralized Fastify error and 404 handlers hide internal stack traces and raw system paths from clients.
+
+---
+
+## 5. Phase 1.2 Media Scanner Architecture
+
+- **Scanner Responsibilities**: Reusable `MediaScannerService` performing recursive directory traversal within `MEDIA_ROOT`, discovering supported video files, extracting filesystem metadata (`size`, `modifiedAt`), generating deterministic IDs, and producing sanitized `MediaItem` DTOs.
+- **Supported Video Extensions**: `.mp4`, `.mkv`, `.avi`, `.webm`, `.mov`, `.ts` (case-insensitive matching). All non-video files (`.zip`, `.rar`, `.jpg`, `.png`, `.txt`, `.exe`, `.pdf`) are ignored.
+- **Deterministic Media ID Strategy**: SHA-256 hash of the normalized relative file path (lowercased with forward slashes `/`). Provides safe, unique, URL-friendly 32-character hex IDs that remain stable across rescans without exposing absolute server filesystem paths.
+- **Path Security Model**: All path resolutions are validated using `isPathWithinBoundary(targetPath, rootPath)` and `isSymlinkSafe()`. Prevents directory traversal (`..`, `%2e%2e`) and skips symlinks or junctions that resolve outside `MEDIA_ROOT`.
+- **API Boundary**: `GET /api/media` returns `{ items: MediaItem[], count: number }`. Absolute server paths are strictly excluded from client DTOs. Empty media directories return HTTP 200 `{ items: [], count: 0 }`. Inaccessible or missing media roots return a safe HTTP 500 error payload without exposing server directory internals.

@@ -41,9 +41,26 @@ export interface ServerStatusInfo {
   uptimeSeconds: number;
 }
 
+export interface MediaItem {
+  id: string;
+  name: string;
+  extension: string;
+  relativePath: string;
+  size: number;
+  modifiedAt: string;
+  type: 'video';
+}
+
+export interface MediaListResponse {
+  items: MediaItem[];
+  count: number;
+}
+
+export const SUPPORTED_VIDEO_EXTENSIONS = ['.mp4', '.mkv', '.avi', '.webm', '.mov', '.ts'] as const;
+
 export const DSTREAM_VERSION = '0.1.0';
 export const DSTREAM_SERVICE_NAME = 'dstream-server';
-export const DSTREAM_PHASE = 'Phase 1.1 - Local Server Foundation';
+export const DSTREAM_PHASE = 'Phase 1.2 - Media Scanner';
 export const DEFAULT_PORT = 8080;
 export const DEFAULT_HOST = '0.0.0.0';
 export const DEFAULT_MEDIA_ROOT = 'D:\\DStream\\Media';
